@@ -1,135 +1,68 @@
-/* 見た目。色は :root にまとめ、明るい画面と暗い画面の両方を用意する。 */
-
-:root {
-  --bg: #10142a;
-  --bg-2: #171d3a;
-  --line: #2e3868;
-  --text: #eef1ff;
-  --muted: #9aa3cf;
-  --accent: #ffd166;
-  --accent-ink: #2a2200;
-  color-scheme: dark;
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    --bg: #f3f5fb;
-    --bg-2: #ffffff;
-    --line: #dbe0f0;
-    --text: #1b1f36;
-    --muted: #666e93;
-    --accent: #ffb703;
-    --accent-ink: #2a1f00;
-    color-scheme: light;
-  }
-}
-
-* { box-sizing: border-box; }
-
-html, body {
-  margin: 0;
-  /* ホーム画面から開くと、% で数えた高さだけが上の安全域ぶん足りないことがある (CLAUDE.md の落とし穴)。
-     100vh と position: relative の両方を付けて、全画面の入れ物の基準を根っこにする */
-  height: 100vh;
-  position: relative;
-  overflow: hidden;
-  overscroll-behavior: none;
-}
-
-body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI",
-               system-ui, -apple-system, "Segoe UI", sans-serif;
-  -webkit-text-size-adjust: 100%;
-  -webkit-tap-highlight-color: transparent;
-}
-
-#app {
-  display: flex;
-  flex-direction: column;
-  height: 100dvh;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-}
-
-#topbar {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding: 10px 14px;
-  background: var(--bg-2);
-  border-bottom: 1px solid var(--line);
-}
-
-.title {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 800;
-  letter-spacing: .04em;
-}
-
-.topbar-actions { margin-left: auto; }
-
-.btn {
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text);
-  background: var(--bg-2);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 8px 14px;
-  cursor: pointer;
-  transition: transform .08s ease, border-color .15s ease;
-}
-
-.btn:hover { border-color: var(--muted); }
-.btn:active { transform: translateY(1px); }
-
-.btn-primary {
-  background: var(--accent);
-  border-color: transparent;
-  color: var(--accent-ink);
-}
-
-#stage {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  padding: 24px;
-  text-align: center;
-}
-
-.lead { margin: 0; font-size: 18px; font-weight: 700; }
-
-.result {
-  margin: 0;
-  font-size: 32px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  color: var(--accent);
-}
-
-.note {
-  margin: 0;
-  max-width: 34em;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.9;
-}
-
-code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: .95em;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  * { transition-duration: .01ms !important; animation: none !important; }
-}
+/* VOICE: 静かで上質。夜の和室でひとりで一局打つ時間。
+   IDEA: 榧(かや)の碁盤と碁笥。盤そのものが画面の主役。
+   PICTURE: 柾目の木目が通った盤、那智黒と蛤の石、置いた瞬間に沈む影。
+   COLOUR and TYPE: 胡桃色の部屋、榧の黄土、朱をひとさじ。題字は明朝、操作は角ゴシック。
+   LAYOUT: 上に対局者の札、中央に盤を最大に、下に「まった」と「新しい対局」。 */
+:root{color-scheme:dark;--bg:#211810;--ink:#efe6d4;--mute:#b9a98f;--line:rgba(239,230,212,.15);--shu:#d0472a;--lac:#35271c;--washi:#f2e9d6;--sumi:#2b1e13}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+/* ホーム画面から開いたときに下に帯が出ないよう、根っこは 100vh + relative、中身は absolute (CLAUDE.md の落とし穴) */
+html,body{height:100vh;position:relative}
+body{margin:0;background:radial-gradient(120% 80% at 50% 38%,#3b2a1c 0%,var(--bg) 58%,#160e08 100%);color:var(--ink);font:15px/1.5 "Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font-family:inherit;color:inherit}
+.app{position:absolute;inset:0;display:flex;flex-direction:column;max-width:680px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 10px) max(14px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 14px) max(14px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{margin:0;font:600 23px/1.1 "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;letter-spacing:.14em}
+.icon{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;display:grid;place-items:center;cursor:pointer}
+.icon:focus-visible,.btn:focus-visible,.seg button:focus-visible{outline:2px solid var(--shu);outline-offset:2px}
+.plates{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;margin:12px 0 6px}
+.plate{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.18);transition:border-color .25s,background .25s}
+.plate.r{flex-direction:row-reverse;text-align:right}
+.plate.on{border-color:rgba(208,71,42,.75);background:rgba(208,71,42,.13)}
+.st{width:24px;height:24px;border-radius:50%;flex:none;box-shadow:1px 2px 3px rgba(0,0,0,.45)}
+.st.b{background:radial-gradient(circle at 34% 30%,#6c6c6c,#171717 52%,#000)}
+.st.w{background:radial-gradient(circle at 34% 30%,#fff,#eee9df 55%,#c3bba9)}
+.pn{font-weight:700;font-size:15px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps{font-size:12px;color:var(--mute);white-space:nowrap}
+.vs{font:14px "Hiragino Mincho ProN","Yu Mincho",serif;color:var(--mute)}
+.msg{min-height:24px;text-align:center;font-size:14px;color:var(--mute);margin:4px 0 8px}
+.msg b{color:var(--ink);font-weight:700}
+.stage{flex:1;position:relative;display:grid;place-items:center;padding-bottom:26px}
+.goban{position:relative;border-radius:3px;box-shadow:0 2px 0 #c38c47,0 7px 0 #9c6a33,0 13px 0 #7a5024,0 28px 44px rgba(0,0,0,.6)}
+canvas{display:block;border-radius:3px;touch-action:none;cursor:pointer}
+.bar{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{height:50px;border-radius:12px;border:1px solid var(--line);background:var(--lac);font-size:16px;font-weight:700;cursor:pointer;letter-spacing:.06em}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.shu{background:var(--shu);border-color:var(--shu);color:#fff7ea}
+/* 結果の札 */
+.card{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(300px,84%);background:var(--washi);color:var(--sumi);border-radius:6px;padding:22px 20px 18px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.55);background-image:radial-gradient(rgba(140,110,70,.08) 1px,transparent 1.5px),radial-gradient(rgba(140,110,70,.06) 1px,transparent 1.5px);background-size:7px 7px,11px 11px;background-position:0 0,3px 5px;animation:up .35s ease-out}
+.card[hidden],.peek[hidden]{display:none}
+.seal{width:46px;height:46px;margin:0 auto 10px;border:2.5px solid var(--shu);color:var(--shu);border-radius:5px;display:grid;place-items:center;font:700 26px "Hiragino Mincho ProN","Yu Mincho",serif;transform:rotate(-4deg)}
+.ct{font:700 30px/1.15 "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;letter-spacing:.08em}
+.cs{font-size:14px;color:#6b5a45;margin:6px 0 16px}
+.cb{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cb .btn{height:46px;font-size:15px}
+.cb .ghost{background:transparent;border-color:rgba(43,30,19,.3);color:var(--sumi)}
+.peek{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;gap:8px}
+.peek .btn{height:40px;padding:0 16px;font-size:14px;background:rgba(53,39,28,.92)}
+@keyframes up{from{opacity:0;transform:translate(-50%,-44%)}}
+/* 設定 */
+.dim{position:fixed;inset:0;background:rgba(10,6,3,.55);opacity:0;pointer-events:none;transition:opacity .25s}
+.dim.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:680px;margin:0 auto;background:#2a1e15;border-radius:18px 18px 0 0;border:1px solid var(--line);border-bottom:0;padding:10px 18px calc(env(safe-area-inset-bottom) + 18px);transform:translateY(105%);transition:transform .3s ease;max-height:88vh;overflow-y:auto}
+.sheet.open{transform:none}
+.grip{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 10px}
+.sheet h2{margin:0 0 6px;font:600 19px "Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:.1em}
+.row{margin:14px 0}
+.lab{font-size:13px;color:var(--mute);margin-bottom:6px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;border:1px solid var(--line);border-radius:12px;padding:4px}
+.seg button{height:42px;border:0;border-radius:9px;background:transparent;font-size:15px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--sumi)}
+.row.off{opacity:.35;pointer-events:none}
+.note{font-size:12px;color:var(--mute);margin:4px 0 12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right;font-weight:400}
+th{color:var(--mute);font-size:12px}td:first-child,th:first-child{text-align:left}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;font-size:13px;padding:10px 0;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.card{animation:none}.sheet,.dim{transition:none}}

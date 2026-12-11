@@ -1,5 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="アプリの雛形">
-  <rect width="512" height="512" rx="108" fill="#151a2e"/>
-  <rect x="96" y="96" width="200" height="200" rx="28" fill="#4cc9f0"/>
-  <rect x="216" y="216" width="200" height="200" rx="28" fill="#ffd166"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="五目ならべ">
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#ecc985"/><stop offset="0.55" stop-color="#e2b76c"/><stop offset="1" stop-color="#d5a75b"/>
+    </linearGradient>
+    <radialGradient id="bk" cx="0.34" cy="0.3" r="0.75">
+      <stop offset="0" stop-color="#707070"/><stop offset="0.3" stop-color="#2a2a2a"/><stop offset="1" stop-color="#030303"/>
+    </radialGradient>
+    <radialGradient id="wh" cx="0.34" cy="0.3" r="0.75">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#ece7dc"/><stop offset="1" stop-color="#bfb7a6"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="url(#wood)"/>
+  <g stroke="#2a1a0c" stroke-opacity="0.75" stroke-width="5">
+    <path d="M56 96H456M56 176H456M56 256H456M56 336H456M56 416H456M96 56V456M176 56V456M256 56V456M336 56V456M416 56V456"/>
+  </g>
+  <g fill="#000" fill-opacity="0.28">
+    <circle cx="104" cy="106" r="36"/><circle cx="184" cy="186" r="36"/><circle cx="264" cy="266" r="36"/><circle cx="344" cy="346" r="36"/><circle cx="424" cy="426" r="36"/>
+    <circle cx="344" cy="186" r="36"/><circle cx="184" cy="346" r="36"/>
+  </g>
+  <g fill="url(#bk)">
+    <circle cx="96" cy="96" r="36"/><circle cx="176" cy="176" r="36"/><circle cx="256" cy="256" r="36"/><circle cx="336" cy="336" r="36"/><circle cx="416" cy="416" r="36"/>
+  </g>
+  <g fill="url(#wh)"><circle cx="336" cy="176" r="36"/><circle cx="176" cy="336" r="36"/></g>
+  <path d="M96 96L416 416" stroke="#d0472a" stroke-width="14" stroke-linecap="round" stroke-opacity="0.9"/>
 </svg>
