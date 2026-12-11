@@ -1,41 +1,59 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>アプリの雛形</title>
-<meta name="description" content="ビルドなしで動くアプリの雛形">
-<meta name="theme-color" content="#151a2e">
-<!-- ホーム画面に追加して開いたとき、時計や電池の帯の下まで画面を描く。
-     無いと iOS は帯の下からページを始め、帯を theme-color の板で塗る (画面のいちばん上が別の色になる)。
-     上の安全域は styles.css の env(safe-area-inset-top) で空けてある。
-     iOS は追加したときの設定を覚えているので、前に追加したアイコンは作り直さないと変わらない -->
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>五目ならべ</title>
+<meta name="description" content="榧の碁盤で打つ五目ならべ。CPU対戦(よわい・ふつう・つよい)とふたりで対局。">
+<meta name="theme-color" content="#211810">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.json">
 <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-
-<div id="app">
-  <header id="topbar">
-    <h1 class="title">アプリの雛形</h1>
-    <div class="topbar-actions">
-      <button type="button" id="btnAction" class="btn btn-primary">ためす</button>
-    </div>
+<div class="app">
+  <header>
+    <h1>五目ならべ</h1>
+    <button class="icon" id="gear" aria-label="せってい"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></button>
   </header>
-
-  <main id="stage">
-    <p class="lead">ここにアプリを作る。</p>
-    <p class="result" id="result">—</p>
-    <p class="note">
-      ロジックは <code>src/core.js</code> に、画面は <code>src/app.js</code> に書く。<br>
-      <code>npm test</code> でロジックを、<code>npm run test:ui</code> で画面を確かめる。
-    </p>
-  </main>
+  <div class="plates">
+    <div class="plate" id="pB"><span class="st b"></span><div><div class="pn" id="nB">あなた</div><div class="ps" id="sB">黒・先手</div></div></div>
+    <div class="vs">対</div>
+    <div class="plate r" id="pW"><span class="st w"></span><div><div class="pn" id="nW">CPU</div><div class="ps" id="sW">白・ふつう</div></div></div>
+  </div>
+  <div class="msg" id="msg">打ちたい場所をタップしてください</div>
+  <div class="stage" id="stage">
+    <div class="goban"><canvas id="cv" aria-label="碁盤"></canvas></div>
+    <div class="card" id="card" hidden>
+      <div class="seal" id="seal">勝</div>
+      <div class="ct" id="ct">あなたの勝ち</div>
+      <div class="cs" id="cs"></div>
+      <div class="cb"><button class="btn shu" id="again">もう一局</button><button class="btn ghost" id="look">盤を見る</button></div>
+    </div>
+    <div class="peek" id="peek" hidden><button class="btn" id="again2">もう一局</button></div>
+  </div>
+  <div class="bar">
+    <button class="btn" id="undo">まった</button>
+    <button class="btn" id="new">新しい対局</button>
+  </div>
 </div>
-
+<div class="dim" id="dim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-label="せってい">
+  <div class="grip"></div>
+  <h2>せってい</h2>
+  <div class="row"><div class="lab">あいて</div><div class="seg" data-k="mode"><button data-v="cpu">CPU</button><button data-v="duo">ふたりで</button></div></div>
+  <div class="row cpuonly"><div class="lab">CPUのつよさ</div><div class="seg" data-k="level"><button data-v="0">よわい</button><button data-v="1">ふつう</button><button data-v="2">つよい</button></div></div>
+  <div class="row cpuonly"><div class="lab">あなたの石</div><div class="seg" data-k="human"><button data-v="1">黒(先手)</button><button data-v="2">白(後手)</button></div></div>
+  <p class="note">あいて・つよさ・石の色は、新しい対局から変わります。</p>
+  <div class="row"><div class="lab">石の置き方</div><div class="seg" data-k="tap"><button data-v="2">2回タップ</button><button data-v="1">1回タップ</button></div></div>
+  <div class="row"><div class="lab">音</div><div class="seg" data-k="sound"><button data-v="1">あり</button><button data-v="0">なし</button></div></div>
+  <button class="btn shu" id="apply" style="width:100%;margin-top:6px">この設定で新しい対局</button>
+  <div class="row"><div class="lab">CPUとの戦績</div><table><thead><tr><th>つよさ</th><th>勝ち</th><th>負け</th><th>引き分け</th></tr></thead><tbody id="tb"></tbody></table>
+  <button class="link" id="reset">戦績を消す</button></div>
+</div>
 <script src="./core.js"></script>
 <script src="./app.js"></script>
 </body>

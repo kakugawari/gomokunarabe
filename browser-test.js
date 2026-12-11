@@ -130,22 +130,109 @@ async function run() {
     ok(/^#[0-9a-f]{6}$/i.test(bar.theme), `帯の色 (theme-color) が決めてある (${bar.theme})`);
 
     // ------------------------------------------------ ここにアプリごとの確認を足す
-    section('アプリの操作');
-    if (!(await phone.locator('#btnAction').count())) {
-      skip('雛形のボタンが無い (アーティファクトから取り込んだ)。アプリに合わせた確認をここに書く');
-    } else {
-    await phone.locator('#btnAction').tap();
-    await phone.waitForTimeout(120);
-    const after = await phone.evaluate(() => ({
-      count: window.__app.state().count,
-      shown: document.getElementById('result').textContent
-    }));
-    ok(after.count === 1 && after.shown !== '—', `ボタンを押すと結果が出る (${after.shown})`);
+    section('五目ならべ (iPhone 16 Plus の大きさ)');
+    // 端末名を決め打ちしない (入っている playwright が知らないことがある。CLAUDE.md の落とし穴)
+    const plusDev = devices['iPhone 16 Plus'] || devices['iPhone 15 Plus'] || devices['iPhone 14 Plus'] || {};
+    const plusCtx = await browser.newContext({
+      ...plusDev, viewport: { width: 430, height: 932 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true
+    });
+    const pg = await plusCtx.newPage();
+    pg.on('pageerror', (e) => errors.push('16 Plus: ' + e.message));
+    pg.on('console', (m) => { if (m.type() === 'error') errors.push('16 Plus: ' + m.text()); });
+    await pg.goto(URL, { waitUntil: 'load' });
+    await pg.waitForFunction(() => window.__app && window.Core);
+    const frames = (n) => pg.evaluate((k) => new Promise((r) => { const f = () => (k-- > 0 ? requestAnimationFrame(f) : r()); f(); }), n);
 
-    // 押した直後に表示が飛ばないか (CSS アニメーションの上書き事故よけ)
-    const jump = await measureJump(phone, '#result', 'document.getElementById("btnAction").click()');
-    ok(jump < 12, `押した直後に表示が飛ばない (最大ずれ ${jump}px)`);
-    }
+    // 実機の安全域 (上 59・下 34) を差し込んでも、盤とボタンが画面に収まる
+    const fitPlus = await pg.evaluate(async () => {
+      const app = document.querySelector('.app');
+      app.style.paddingTop = '69px';
+      app.style.paddingBottom = '48px';
+      for (let i = 0; i < 4; i++) await new Promise((r) => requestAnimationFrame(r));
+      await new Promise((r) => setTimeout(r, 100));
+      const cv = document.getElementById('cv').getBoundingClientRect();
+      const bar = document.querySelector('.bar').getBoundingClientRect();
+      const msg = document.getElementById('msg').getBoundingClientRect();
+      const out = { cw: Math.round(cv.width), ch: Math.round(cv.height), cvBottom: Math.round(cv.bottom), cvTop: Math.round(cv.top),
+        barTop: Math.round(bar.top), barBottom: Math.round(bar.bottom), msgBottom: Math.round(msg.bottom) };
+      app.style.paddingTop = '';
+      app.style.paddingBottom = '';
+      return out;
+    });
+    ok(fitPlus.cw >= 380 && fitPlus.cw === fitPlus.ch, `盤が正方形で大きく出る (${fitPlus.cw}x${fitPlus.ch})`);
+    // 盤の下には厚み (影) が 13px 出る。その下にボタンが来ること
+    ok(fitPlus.cvBottom + 13 <= fitPlus.barTop && fitPlus.msgBottom <= fitPlus.cvTop,
+      `盤が字やボタンに重ならない (${JSON.stringify(fitPlus)})`);
+    ok(fitPlus.barBottom <= 932 - 34, `ボタンが下の安全域より上にある (下端 ${fitPlus.barBottom})`);
+    await frames(3);
+
+    const tapPoint = async (x, y) => {
+      const box = await pg.locator('#cv').boundingBox();
+      const p = await pg.evaluate(([a, b]) => window.__app.point(a, b), [x, y]);
+      await pg.touchscreen.tap(box.x + p.x, box.y + p.y);
+    };
+    const g = () => pg.evaluate(() => { const G = window.__app.game(); return { n: G.hist.length, turn: G.turn, pending: G.pending, over: G.over, winner: G.winner, thinking: G.thinking }; });
+
+    // 2 回タップ: 1 回目は仮置き、同じ所をもう一度で置く
+    await tapPoint(7, 7);
+    let st = await g();
+    ok(st.n === 0 && st.pending === 7 * 15 + 7, `1 回目のタップでは仮置きだけ (${JSON.stringify(st)})`);
+    await tapPoint(7, 7);
+    st = await g();
+    ok(st.n === 1, `同じ所をもう一度タップすると置ける (${st.n} 手)`);
+    await pg.waitForFunction(() => window.__app.game().hist.length === 2 && !window.__app.game().thinking, null, { timeout: 8000 }).catch(() => {});
+    st = await g();
+    ok(st.n === 2 && st.turn === 1, `CPU が打ち返し、こちらの番に戻る (${JSON.stringify(st)})`);
+    const cpuMove = await pg.evaluate(() => window.__app.game().hist[1]);
+    ok(cpuMove !== 7 * 15 + 7, 'CPU は空いている所に打つ');
+
+    // 打った所以外をタップすると仮置きが移る。石のある所は無視
+    await tapPoint(7, 7);
+    st = await g();
+    ok(st.n === 2 && st.pending === -1, `石のある所をタップしても何も起きない (${JSON.stringify(st)})`);
+
+    // まった: こちらの手と CPU の手をまとめて戻す
+    await pg.locator('#undo').tap();
+    st = await g();
+    ok(st.n === 0 && st.turn === 1, `まったで 2 手戻り、こちらの番になる (${JSON.stringify(st)})`);
+    ok(await pg.locator('#undo').isDisabled(), '何も打っていないとき、まったは押せない');
+
+    // 設定: ふたりで・1 回タップ
+    await pg.locator('#gear').tap();
+    await pg.waitForTimeout(400);
+    ok(await pg.evaluate(() => document.getElementById('sheet').classList.contains('open')), '歯車でせっていが開く');
+    await pg.locator('.seg[data-k="mode"] button[data-v="duo"]').tap();
+    await pg.locator('.seg[data-k="tap"] button[data-v="1"]').tap();
+    ok(await pg.locator('.seg[data-k="level"]').evaluate((e) => getComputedStyle(e.closest('.row')).opacity < 0.5),
+      'ふたりでのときは CPU のつよさを選べない見た目になる');
+    await pg.locator('#apply').tap();
+    await pg.waitForTimeout(400);
+    ok(await pg.evaluate(() => !document.getElementById('sheet').classList.contains('open') && window.__app.game().mode === 'duo'),
+      '「この設定で新しい対局」で閉じて、ふたりで対局が始まる');
+    ok((await pg.locator('#nB').textContent()) === '黒' && (await pg.locator('#nW').textContent()) === '白', '札が黒と白になる');
+
+    // 1 回タップで、黒が 5 つならべて勝つ
+    const seq = [[3, 7], [3, 9], [4, 7], [4, 9], [5, 7], [5, 9], [6, 7], [6, 9], [7, 7]];
+    for (const [x, y] of seq) { await tapPoint(x, y); await pg.waitForTimeout(40); }
+    st = await g();
+    ok(st.over && st.winner === 1 && st.n === 9, `5 つならぶと黒の勝ちで終わる (${JSON.stringify(st)})`);
+    await pg.waitForSelector('#card:not([hidden])', { timeout: 3000 }).catch(() => {});
+    ok(await pg.locator('#card').isVisible(), '結果の札が出る');
+    ok((await pg.locator('#ct').textContent()) === '黒の勝ち', `札の字 (${await pg.locator('#ct').textContent()})`);
+    await tapPoint(10, 10);
+    ok((await g()).n === 9, '終わったあとは盤をタップしても打てない');
+    await pg.locator('#look').tap();
+    ok(await pg.locator('#peek').isVisible() && !(await pg.locator('#card').isVisible()), '「盤を見る」で札がどき、もう一局のボタンだけ残る');
+    await pg.locator('#again2').tap();
+    st = await g();
+    ok(st.n === 0 && !st.over, `もう一局で新しい対局になる (${JSON.stringify(st)})`);
+
+    // 設定は次に開いたときも残る (localStorage)
+    await pg.reload({ waitUntil: 'load' });
+    await pg.waitForFunction(() => window.__app);
+    ok(await pg.evaluate(() => window.__app.cfg().mode === 'duo' && window.__app.cfg().tap === 1), 'せっていが開き直しても残る');
+    await pg.evaluate(() => { localStorage.clear(); });
+    await plusCtx.close();
 
     // ------------------------------------------------ 明るい画面・暗い画面
     section('明るい画面と暗い画面');

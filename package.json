@@ -1,7 +1,7 @@
 {
-  "name": "app-template",
+  "name": "gomokunarabe",
   "version": "1.0.0",
-  "description": "ビルドなしで動くアプリの雛形 (進め方のルールつき)",
+  "description": "榧の碁盤で打つ五目ならべ (CPU対戦つき)",
   "private": true,
   "scripts": {
     "start": "node serve.js",
